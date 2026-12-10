@@ -438,6 +438,11 @@ function avatar(el, name, team) {
 const teamLabel = g => 'TEAM ' + String(g).padStart(2, '0');
 
 // ---------- 啟動 ----------
+/** 顯示為「活動名稱-第○○期」：期別依目前設定自動附加（名稱中原有的「第○○期」會先移除） */
+function termTitle(c) {
+  return String(c.title || '').replace(/[-－]?\s*第\s*\d+\s*期/g, '').replace(/^[-－\s]+|[-－\s]+$/g, '') + '-第' + c.term + '期';
+}
+
 async function init() {
   if (API_URL.indexOf('http') !== 0) { $('load-msg').textContent = '尚未設定後端網址（API_URL）'; return; }
   S.device = deviceId();
@@ -445,8 +450,9 @@ async function init() {
     const r = await api('config');
     S.config = r.config; S.items = r.items; S.roster = r.roster; S.instructors = r.instructors || [];
   } catch (e) { $('load-msg').textContent = e.message; return; }
-  $('title').textContent = S.config.title;
-  document.title = S.config.title;
+  const title = termTitle(S.config);
+  $('title').textContent = title;
+  document.title = title;
   let savedTeacher = null;
   try { savedTeacher = JSON.parse(local('scorer-instructor') || 'null'); } catch (e) {}
   if (savedTeacher) {
