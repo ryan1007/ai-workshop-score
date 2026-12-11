@@ -339,7 +339,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzR-9GdkhsRPzaYwGqYkVLi
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const TEAM_COLORS = ['#f9a8d4', '#7dd3fc', '#fde047', '#86efac', '#c4b5fd', '#fdba74', '#93c5fd', '#fca5a5'];
-const RANKS = [['S', '優異', 0.95], ['A', '良好', 0.82], ['B', '普通', 0.67], ['C', '待加強', 0.5]];
+const RANKS = [['S', '優異', 1], ['A', '良好', 0.82], ['B', '普通', 0.67], ['C', '待加強', 0.5]];
 const S = {
   config: null, items: [], roster: {}, instructors: [], device: '',
   role: '', student: null, done: [], totals: {},           // role：'student' 或 'instructor'
