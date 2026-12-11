@@ -708,7 +708,9 @@ function openScore(g) {
       range.value = v;
       el.classList.remove('unset');
       el.querySelector('.stat-val').textContent = v + '/' + it.max;
-      el.querySelectorAll('.ranks button').forEach(b => b.classList.toggle('on', Number(b.dataset.v) === v));
+      // 依分數比例亮起對應等級（與上方說明一致：S 90% 以上、A 75–89%、B 60–74%、C 以下）
+      const p = v / it.max, rank = p >= 0.9 ? 'S' : p >= 0.75 ? 'A' : p >= 0.6 ? 'B' : 'C';
+      el.querySelectorAll('.ranks button').forEach(b => b.classList.toggle('on', b.dataset.r === rank));
       updateTotal();
       if (!prefill) saveDraft();
     };
