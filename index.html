@@ -107,6 +107,8 @@
   .stage.ready:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); animation: none; }
   .stage.clear { background: #dcfce7; }
   .stage.clear .tag { background: var(--green); color: #fff; }
+  .stage .pts { position: absolute; right: 12px; bottom: 10px; font-size: 1.7rem; font-weight: 900; line-height: 1; color: var(--green); -webkit-text-stroke: .5px var(--ink); }
+  .stage .pts small { font-size: .8rem; margin-left: 2px; -webkit-text-stroke: 0; color: var(--ink); }
   .stage.clear::after { content: "★"; position: absolute; top: 6px; right: 10px; color: var(--yellow); font-size: 1.5rem; -webkit-text-stroke: 1.5px var(--ink); }
   .stage.locked { background: #f1f5f9; color: #94a3b8; border-color: #94a3b8; box-shadow: 0 5px 0 #94a3b8; }
   .stage.locked .tag { background: #e2e8f0; color: #94a3b8; border-color: #94a3b8; }
@@ -340,7 +342,7 @@ const TEAM_COLORS = ['#f9a8d4', '#7dd3fc', '#fde047', '#86efac', '#c4b5fd', '#fd
 const RANKS = [['S', '優異', 0.95], ['A', '良好', 0.82], ['B', '普通', 0.67], ['C', '待加強', 0.5]];
 const S = {
   config: null, items: [], roster: {}, instructors: [], device: '',
-  role: '', student: null, done: [],           // role：'student' 或 'instructor'
+  role: '', student: null, done: [], totals: {},           // role：'student' 或 'instructor'
   teacher: null, tScores: {},                  // 講師：{ name, pin }、已評分數 { 組別: { scores, comment } }
   pickTeam: 0, pickName: '', target: 0, values: [], setters: [], dirty: false,
 };
@@ -548,7 +550,7 @@ $('mw-yes').addEventListener('click', async () => {
 async function login(name, action) {
   const r = await api(action || 'login', { name, device: S.device });
   S.role = 'student';
-  S.student = r.student; S.done = r.done; S.config = r.config;
+  S.student = r.student; S.done = r.done; S.totals = r.totals || {}; S.config = r.config;
   local('scorer-name', r.student.name);
   renderStages();
   show('s-stage');
@@ -597,7 +599,7 @@ async function refresh() {
   if (!S.student) return;
   try {
     const r = await api('status', { name: S.student.name, device: S.device });
-    S.done = r.done; S.config = r.config;
+    S.done = r.done; S.totals = r.totals || {}; S.config = r.config;
     renderStages();
   } catch (e) {
     if (/綁定/.test(e.message)) {          // 講師已解除此手機的綁定
@@ -658,7 +660,8 @@ function renderStages() {
     else if (S.config.open.indexOf(g) >= 0) { cls = 'ready'; tag = 'READY ▶'; }
     else { cls = 'locked'; tag = 'LOCKED'; }
     html += '<button class="stage ' + cls + '" data-g="' + g + '"' + (cls === 'ready' ? '' : ' disabled') + '>' +
-      '<span class="no">STAGE ' + g + '</span><b>第 ' + g + ' 組</b><span class="tag">' + tag + '</span></button>';
+      '<span class="no">STAGE ' + g + '</span><b>第 ' + g + ' 組</b><span class="tag">' + tag + '</span>' +
+      (cls === 'clear' && S.totals[g] != null ? '<span class="pts">' + S.totals[g] + '<small>分</small></span>' : '') + '</button>';
   }
   $('stages').innerHTML = html;
   $('not-me').classList.toggle('hidden', S.done.length > 0);
@@ -767,6 +770,7 @@ $('ms-yes').addEventListener('click', async () => {
       try {
         const r = await api('submit', { name: S.student.name, device: S.device, target: S.target, scores: S.values, comment }, onRetry);
         S.done = r.done;
+        S.totals = r.totals || S.totals;
       } catch (e) {
         // 第一次其實已寫入、只是回應沒收到時，重送會得到「已評過」，視為成功
         if (e.code !== 'DUP' || !(e.attempt > 1)) throw e;
