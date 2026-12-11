@@ -697,7 +697,7 @@ function openScore(g) {
     '<div class="stat unset" data-i="' + i + '">' +
       '<div class="stat-head"><span class="stat-name">' + (i + 1) + '. ' + esc(it.name) + '</span><span class="stat-val">--/' + it.max + '</span></div>' +
       '<p class="stat-desc">' + esc(it.desc) + '</p>' +
-      '<div class="ranks">' + RANKS.map(r => '<button type="button" data-r="' + r[0] + '" data-v="' + Math.round(it.max * r[2]) + '"><span class="px">' + r[0] + '</span><small>' + r[1] + '</small></button>').join('') + '</div>' +
+      '<div class="ranks">' + RANKS.slice().reverse().map(r => '<button type="button" data-r="' + r[0] + '" data-v="' + Math.round(it.max * r[2]) + '"><span class="px">' + r[0] + '</span><small>' + r[1] + '</small></button>').join('') + '</div>' +
       '<input type="range" min="0" max="' + it.max + '" step="1" value="' + Math.round(it.max * 0.75) + '" aria-label="' + esc(it.name) + '">' +
     '</div>').join('');
   $('stats').querySelectorAll('.stat').forEach(el => {
